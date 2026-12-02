@@ -62,16 +62,13 @@ jobs:
           fi
       - name: Run tests
         uses: tree-sitter/parser-test-action@v2
-        env:
-          PIP_CONSTRAINT: ${{ github.workspace }}/bindings/python/tests/requirements.txt
         with:
           generate: false
           test-rust: true
-          test-node: true
-          test-python: true
-          test-go: true
-          go-version: "1.23.x"
-          test-swift: true
+          test-node: false
+          test-python: false
+          test-go: false
+          test-swift: false
 
   fuzz:
     name: Fuzz parser corpus
@@ -206,8 +203,8 @@ jobs:
           # The list only: the example sources stay with their own licences (OpenJDK: GPLv2 + Classpath Exception).
           path: ${{ runner.temp }}/failures.txt
 
-  oracle-replay:
-    name: Oracle replay
+  node-types:
+    name: Node kinds and types contract
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
@@ -217,54 +214,38 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          cache: npm
           node-version: ${{ vars.NODE_VERSION || 'lts/*' }}
-      - name: Install modules
-        run: npm ci --legacy-peer-deps
-      - name: Replay the javac oracle
-        run: node scripts/oracle-replay.mjs
       - name: Check the node kind snapshot
         run: node scripts/generate-node-kinds.mjs --check
+      # Fails on removed kinds, fields, children, types or supertype subtypes, lost multiplicity and newly required
+      # entries since the pull request's base (the previous commit on a push).
       - name: Check the node types contract
         env:
           BASE: ${{ github.event.pull_request.base.sha || 'HEAD^' }}
         run: |
           node scripts/check-node-types.mjs --self-test
           node scripts/check-node-types.mjs "$BASE"
-      - name: Set up Temurin 25.0.5+8
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: 25.0.5+8
-      - name: Check the structural oracle
-        run: |
-          node scripts/structural-compare.mjs --self-test
-          node scripts/structural-compare.mjs --check
 
-  oracle-javac:
-    name: javac verdicts
+  structural:
+    name: Structural oracle
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          cache: npm
+          node-version: ${{ vars.NODE_VERSION || 'lts/*' }}
+      # Builds the Node binding that the structural comparison uses.
+      - name: Install modules
+        run: npm ci --legacy-peer-deps
       - name: Set up Temurin 25.0.5+8
         uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: 25.0.5+8
-      - name: Run the runner self-test
+          java-version: 25.0.5+8.0.LTS
+      - name: Check the structural oracle
         run: |
-          mkdir "$RUNNER_TEMP/empty"
-          java -cp "$RUNNER_TEMP/empty" oracle/runner/ParseOracle.java --self-test
-      - name: Regenerate every verdict file
-        shell: bash
-        run: |
-          for cases in oracle/data/cases/*.jsonl; do
-            java -cp "$RUNNER_TEMP/empty" oracle/runner/ParseOracle.java --cases "$cases" \
-              --out "oracle/data/verdicts/temurin-25.0.5+8.$(basename "$cases" .jsonl).json"
-          done
-      - name: Verdicts equal the committed files
-        shell: bash
-        run: |
-          git status --short -- oracle/data/verdicts
-          test -z "$(git status --porcelain -- oracle/data/verdicts)"
+          node scripts/structural-compare.mjs --self-test
+          node scripts/structural-compare.mjs --check

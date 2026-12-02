@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
-import { loadCases, loadVerdicts, sha256 } from './oracle-replay.mjs';
+import { loadCases, loadVerdicts, sha256 } from './oracle-data.mjs';
 import { rssOf } from './tree-compare.mjs';
 
 const require = createRequire(import.meta.url);

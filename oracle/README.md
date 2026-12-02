@@ -12,8 +12,9 @@ name is not a syntax rejection; the runner's self-test shows one.
 | `data/cases/NOTICE` | Credit and MIT notice for the inputs borrowed from tree-sitter-java PR #233 |
 | `data/verdicts/temurin-25.0.5+8.<set>.json` | The runner's verdicts: `[]` accepted, or javac's error codes |
 | `data/expected-failures.json` | Rule (a): the confirmed baseline mismatches |
-| `../scripts/oracle-replay.mjs` | Judges every case through the tree-sitter API and compares with the baseline |
-| `../scripts/generate-node-kinds.mjs` | Snapshot of node kinds and fields, `test/node-kinds.txt` (`--check` in CI) |
+| `../tests/oracle_replay.rs` | `cargo test` replay: judges every case through the tree-sitter Rust API and compares with the baseline, with its self-tests |
+| `../scripts/oracle-data.mjs` | Loads and checks the cases and verdicts for the Node tools (`structural-compare.mjs`, `example-verdicts.mjs`) |
+| `../scripts/generate-node-kinds.mjs` | Snapshot of node kinds and fields, `test/node-kinds.txt` (`--check` in CI, job `node-types`) |
 | `../scripts/parser-cost.mjs` | Size and table counts of `src/parser.c`, for one tree or base against head; `--check` against `test/parser-cost.json` |
 | `../scripts/tree-compare.mjs` | Full-tree comparison of two parser builds over a file list, in memory-bounded batches |
 
@@ -86,8 +87,8 @@ The runner needs exactly Temurin 25.0.5+8 (a JDK, not a JRE); any other JDK is a
 `--enable-preview`), but `parse()` reports only the preview diagnostics that the parser itself emits: a preview
 feature that javac rejects in a later phase is accepted by the parse-only verdict (for example primitive type patterns
 in `switch`: `javac --release 25` rejects them, `parse()` accepts them). It writes no timestamps
-and no host fields, so regenerating on any host gives byte-identical files; CI regenerates every file and fails on any
-difference. Each file's `meta` records `java.vendor`, `java.runtime.version`, `release`, `preview`, `options`,
+and no host fields, so regenerating on any host gives byte-identical files; the manual workflow `oracle-javac`
+(`workflow_dispatch` only, not part of the automatic CI) regenerates every file and fails on any difference. Each file's `meta` records `java.vendor`, `java.runtime.version`, `release`, `preview`, `options`,
 `source_encoding` (cases are JSON strings, hashed and parsed as UTF-8), `cases_sha256` (the case file's bytes) and
 `runner_sha256` (the bytes of the source file the launcher is running, `jdk.launcher.sourcefile`; the runner has no
 option to hash another file). The runner reads the sources from the case file and parses each one as a virtual file.
@@ -136,14 +137,17 @@ or input fault. The full example oracle is rerun in release phase 6.
 ## Replay
 
 ```sh
-npm ci --legacy-peer-deps
-node scripts/oracle-replay.mjs
+cargo test --test oracle_replay -- --nocapture
 ```
 
-The replay parses every case with the `tree-sitter` Node API and the grammar's own binding (`bindings/node`; never
-the CLI summary). A tree is **bad** when the root `hasError`, any node is `ERROR` or `MISSING`, any node other than a
-MISSING one is zero-width (as in mssql's tree-check), the root does not end at the end of the input, or an assertion of
-the case fails. Offsets are the binding's UTF-16 code unit indexes.
+`tests/oracle_replay.rs` runs in `cargo test` (CI job `test`, on Linux, Windows and macOS). `--nocapture` prints one line
+per case: its javac verdict, the tree verdict and the outcome (`agree`, `rejected-clean`, `expected failure` or
+`MISMATCH`).
+
+The replay parses every case with the `tree-sitter` Rust crate and this crate's own `LANGUAGE` (never the CLI summary). A
+tree is **bad** when the root `has_error`, any node is `ERROR` or `MISSING`, any node other than a MISSING one is
+zero-width (as in mssql's tree-check), the root does not end at the end of the input, or an assertion of the case
+fails. Offsets are byte offsets.
 
 An assertion (`assert` in the case) has the form `{"type": "range-kinds", "in": ..., "text": ..., "require": [...],
 "forbid": [...]}`: `in` is a text that occurs exactly once in the source and `text` a part of it; among all nodes,
@@ -153,18 +157,27 @@ kind of `forbid`. K3 uses it on `default` in `case null, default`: the anonymous
 
 A case is a **mismatch** when javac accepts it and the tree is bad. A case javac rejects whose tree is clean
 (`rejected-clean`) is only printed: the grammar is not required to enforce everything javac rejects.
-For a case with `"expectError": true`, replay must find an `ERROR` or `MISSING` node and exits 1 if it
+For a case with `"expectError": true`, replay must find an `ERROR` or `MISSING` node and fails if it
 is absent. If javac's parse phase accepts this input, the case also needs an explicit entry in
-`expected-failures.json`. Replay exits 2 if the entry is missing.
+`expected-failures.json`; without it the inputs are inconsistent.
 
-Exit codes: **0** the results equal the baseline; **1** they differ (a mismatch that is not in the expected-failure
-set, or a listed case that no longer fails); **2** the inputs are inconsistent (a case's hash does not match its
-source, an empty case set, a file that cannot be read or is not valid JSON, verdicts made from other cases or
-another runner, or a verdict file whose `meta` is not the oracle (vendor, runtime, API, options, encoding, `release`,
-`preview`, or a `case_count` that differs from the real count) or whose values are not arrays of strings, an
-`expected-failures.json` whose `grammar_base` is not the fixed v1.0.0 evidence, an entry bound to a different input or
-to a case javac rejected, or, while `src/parser.c` is the base parser, a `base_tree` that is not the case's current
-tree).
+The test fails in two ways. A **result** that differs from the baseline (a mismatch that is not in the
+expected-failure set, a listed case that no longer fails, or an expected error that is absent) prints the case ids
+and the line `FAIL: n unexpected result(s)`. **Inconsistent inputs** fail with the message `inconsistent inputs: ...`:
+a case's hash does not match its source, an empty case set, a file that cannot be read or is not valid JSON, verdicts made
+from other cases or another runner, or a verdict file whose `meta` is not the oracle (vendor, runtime, API, options,
+encoding, `release`, `preview`, or a `case_count` that differs from the real count) or whose values are not arrays of
+strings, an `expected-failures.json` whose `grammar_base` is not the fixed v1.0.0 evidence, an entry bound to a
+different input or to a case javac rejected, or, while `src/parser.c` is the base parser, a `base_tree` that is not the
+case's current tree.
+
+The self-tests in the same file (`self_*`) cover the judge on a clean and a bad tree, the assertion `require` and
+`forbid` lists and the uniqueness of the `in` text, the rejection of inconsistent case lines, and the comparison with the
+baseline (unlisted, stale and rejected-clean cases and changed trees).
+
+The error recovery of a tree that javac rejects can differ between tree-sitter runtime versions, so the `ERROR` and
+`MISSING` counts printed for such a case may differ between the `tree-sitter` crate versions the dev-dependency allows.
+The outcome of the case does not.
 
 ## Rule (a): the expected-failure set
 
