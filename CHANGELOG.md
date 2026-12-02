@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+Tooling, test, CI and documentation changes only. The grammar, the public node schema and all parse trees are
+unchanged.
+
+- The oracle replay is a Rust integration test (`tests/oracle_replay.rs`) run by `cargo test`; the Node replay
+  script is removed. `serde_json` and `sha2` are dev-dependencies.
+- CI tests only the Rust binding in the parser test action. The `node-types` and `structural` jobs replace the
+  oracle replay job, and the javac verdict regeneration runs only on `workflow_dispatch` (`oracle-javac.yml`).
+- The README has a "Using from Rust" section, including the shared C symbol warning.
+- ADR-0003 records the Rust consumers and the leaner CI. AGENTS.md no longer carries go-treesitter governance.
+
 ## 3.0.3
 
 Build, packaging and CI changes only. The grammar, the public node schema and all parse trees are unchanged;

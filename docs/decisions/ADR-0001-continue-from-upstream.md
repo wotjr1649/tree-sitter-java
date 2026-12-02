@@ -2,7 +2,8 @@
 
 - Status: accepted by the owner on 2026-11-18. Partly superseded by
   [ADR-0002](ADR-0002-independent-repository.md) (2026-11-21): the sentences "Adopting a later origin change requires a
-  decision in this repository. Synchronization is manual." no longer apply; there is no upstream. The rest stands.
+  decision in this repository. Synchronization is manual." no longer apply; there is no upstream. The rest stands. Also partly superseded by
+  [ADR-0003](ADR-0003-rust-consumers-lean-ci.md) (2026-12-02): go-treesitter is no longer a consumer.
 - Origin: `tree-sitter/tree-sitter-java` v0.23.5 at
   `94703d5a6bed02b98e438d7cad1136c01a60ba2c`
 
