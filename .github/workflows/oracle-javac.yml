@@ -19,7 +19,7 @@ jobs:
         uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: 25.0.5+8
+          java-version: 25.0.5+8.0.LTS
       - name: Run the runner self-test
         run: |
           mkdir "$RUNNER_TEMP/empty"
