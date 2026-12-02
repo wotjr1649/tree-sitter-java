@@ -13,9 +13,9 @@ approval. go-treesitter regenerates `src/parser.c` with its own pinned CLI.
 
 - Source is `grammar.js`. `src/parser.c`, `src/grammar.json`, `src/node-types.json` and `src/tree_sitter/*.h` are
   generated. Regenerate with the pinned CLI using the CI generate command (`tree-sitter generate --abi <ABI>
-  --js-runtime native`), commit the generated files with the source change and run `tree-sitter test`. Never edit
-  generated files by hand or by post-processing. A generated `parser.c` must not contain the generator's optimize-off
-  pragmas (CI checks it).
+  --js-runtime native`), commit the generated files with the source change and run `tree-sitter test` and `cargo test` (the oracle replay is
+  `tests/oracle_replay.rs`). Never edit generated files by hand or by post-processing. A generated `parser.c` must not
+  contain the generator's optimize-off pragmas (CI checks it).
 - The CLI pin is `devDependencies.tree-sitter-cli` in `package.json`; CI reads it. It tracks the latest stable
   tree-sitter release (`gh release view -R tree-sitter/tree-sitter`). Move it in its own PR: regenerate, compare full
   CSTs on the fixed inputs and record generated-code differences. Identical trees are a patch release; otherwise follow
