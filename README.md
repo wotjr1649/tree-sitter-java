@@ -18,12 +18,13 @@ The Go, Node, Python and Swift binding files stay as generated templates; CI tes
 
 ## Using from Rust
 
-Depend on a release tag. Use the latest one (for example `v3.0.3`):
+Depend on a release tag. Replace `vX.Y.Z` with the latest one from the
+[releases](https://github.com/wotjr1649/tree-sitter-java/releases):
 
 ```toml
 [dependencies]
 tree-sitter = "0.27"
-tree-sitter-java = { git = "https://github.com/wotjr1649/tree-sitter-java", tag = "v3.0.3" }
+tree-sitter-java = { git = "https://github.com/wotjr1649/tree-sitter-java", tag = "vX.Y.Z" }
 ```
 
 ```rust
