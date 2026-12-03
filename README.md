@@ -13,8 +13,9 @@ later changes are not merged: defects are fixed here and checked against javac 2
 It is not published to package registries; the `tree-sitter-java` packages on crates.io, npm and PyPI belong to the
 original repository.
 
-The Go, Node, Python and Swift binding files stay as generated templates; CI tests only the Rust binding
-([ADR-0003](docs/decisions/ADR-0003-rust-consumers-lean-ci.md)).
+Only the Rust binding (`bindings/rust`) is maintained; the Go, C, Python and Swift bindings and their build files are
+removed ([ADR-0004](docs/decisions/ADR-0004-rust-only-bindings.md)). `bindings/node` stays only as the tool that the
+structural oracle uses; it is not a package for consumers.
 
 ## Using from Rust
 

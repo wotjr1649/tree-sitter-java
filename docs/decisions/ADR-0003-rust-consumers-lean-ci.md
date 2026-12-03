@@ -1,6 +1,7 @@
 # ADR-0003: Rust consumers and a leaner CI
 
-- Status: accepted (owner decision, 2026-12-02)
+- Status: accepted (owner decision, 2026-12-02); decision 4's "The binding template files stay" is superseded by
+  [ADR-0004](ADR-0004-rust-only-bindings.md)
 - Date: 2026-12-02
 - Supersedes: the sentences of ADR-0001 that name go-treesitter as a consumer ("for use by go-treesitter under ADR-0024
   rule 7", its Java pin and the evidence for moving it)
