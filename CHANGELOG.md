@@ -10,6 +10,10 @@ unchanged.
 - CI tests only the Rust binding in the parser test action. The `node-types` and `structural` jobs replace the
   oracle replay job, and the javac verdict regeneration runs only on `workflow_dispatch` (`oracle-javac.yml`).
 - The README has a "Using from Rust" section, including the shared C symbol warning.
+- The Go, C, Python and Swift bindings and the build files for them (`go.mod`, `go.sum`, `CMakeLists.txt`,
+  `Makefile`, `Package.swift`, `setup.py`, `pyproject.toml`) are removed, and so are the Node binding test and the
+  `prebuildify` dependency. `bindings/node` and `binding.gyp` stay because the structural oracle loads the grammar
+  through them. `tree-sitter.json` lists only `rust` as a binding. ADR-0004 records the decision.
 - ADR-0003 records the Rust consumers and the leaner CI. AGENTS.md no longer carries go-treesitter governance.
 
 ## 3.0.3

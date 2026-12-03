@@ -6,8 +6,9 @@ This owner-maintained Java grammar continues from tree-sitter/tree-sitter-java. 
 grammar.
 
 Rust programs use it through `bindings/rust` as a git dependency on a release tag, with the `tree-sitter` crate 0.27
-([ADR-0003](docs/decisions/ADR-0003-rust-consumers-lean-ci.md)). The Go, Node, Python and Swift binding files stay as
-templates; CI does not test them.
+([ADR-0003](docs/decisions/ADR-0003-rust-consumers-lean-ci.md)). Only `bindings/rust` is maintained; the Go, C, Python
+and Swift bindings are removed ([ADR-0004](docs/decisions/ADR-0004-rust-only-bindings.md)). `bindings/node` stays only
+for the structural oracle.
 
 ## Rules
 
@@ -22,8 +23,8 @@ templates; CI does not test them.
   tree-sitter release (`gh release view -R tree-sitter/tree-sitter`). Move it in its own PR: regenerate, compare full
   CSTs on the fixed inputs and record generated-code differences. Identical trees are a patch release; otherwise follow
   the SemVer rules below.
-- The ABI is in `ci/tree-sitter-abi.txt`; the CI generate command and the `CMakeLists.txt` default read it.
-  Binding runtime lower bounds are in the binding manifests. Changing the ABI or a runtime lower bound needs the
+- The ABI is in `ci/tree-sitter-abi.txt`; the CI generate command reads it.
+  The runtime lower bound is in `Cargo.toml`. Changing the ABI or a runtime lower bound needs the
   owner's approval and a major release.
 - Releases are `vMAJOR.MINOR.PATCH` tags; the latest is the highest `v*` tag (`git ls-remote --tags --sort=-v:refname
   origin 'v*'`; no GitHub Release is required here). Record every release in `CHANGELOG.md`.

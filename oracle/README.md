@@ -262,7 +262,7 @@ only when V8 collects them, which is why an unbatched loop once reached 21 GB.
 
 ## Windows
 
-`npm ci` builds the grammar's Node binding with node-gyp, which needs Visual Studio on Windows, and node-gyp's
+`npm ci` builds the grammar's Node binding (kept only for this oracle) with node-gyp, which needs Visual Studio on Windows, and node-gyp's
 `rebuild` deletes the whole `build/` directory, including anything cached under `build/oracle/`. Without Visual
 Studio, compile `bindings/node/binding.cc` and `src/parser.c` with gcc (MSYS2 UCRT64) against the Node headers and
 `node.lib` that node-gyp caches, and write the result to `build/Release/tree_sitter_java_binding.node`, where
