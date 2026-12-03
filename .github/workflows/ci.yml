@@ -61,7 +61,7 @@ jobs:
             exit 1
           fi
       - name: Run tests
-        uses: tree-sitter/parser-test-action@v2
+        uses: tree-sitter/parser-test-action@v3
         with:
           generate: false
           test-rust: true
@@ -241,7 +241,7 @@ jobs:
       - name: Install modules
         run: npm ci --legacy-peer-deps
       - name: Set up Temurin 25.0.5+8
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 25.0.5+8.0.LTS
