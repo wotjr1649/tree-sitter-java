@@ -9078,8 +9078,26 @@
           ]
         },
         {
-          "type": "STRING",
-          "value": "@interface"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "@interface"
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "@"
+                },
+                {
+                  "type": "STRING",
+                  "value": "interface"
+                }
+              ]
+            }
+          ]
         },
         {
           "type": "FIELD",

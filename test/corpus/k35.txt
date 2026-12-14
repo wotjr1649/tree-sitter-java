@@ -1,0 +1,40 @@
+==================
+K35 annotation-type-with-whitespace
+==================
+
+@ interface Foo {}
+class C { @
+  interface Bar {} }
+
+---
+
+(program
+  (annotation_type_declaration
+    name: (identifier)
+    body: (annotation_type_body))
+  (class_declaration
+    name: (identifier)
+    body: (class_body
+      (annotation_type_declaration
+        name: (identifier)
+        body: (annotation_type_body)))))
+
+==================
+K35 annotation-type-with-comment
+==================
+
+@/* c */interface Foo {}
+@ // c
+interface Bar {}
+
+---
+
+(program
+  (annotation_type_declaration
+    (block_comment)
+    name: (identifier)
+    body: (annotation_type_body))
+  (annotation_type_declaration
+    (line_comment)
+    name: (identifier)
+    body: (annotation_type_body)))
