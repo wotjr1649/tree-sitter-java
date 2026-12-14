@@ -1379,7 +1379,8 @@ module.exports = grammar({
     ),
 
     _variable_declarator_id: $ => seq(
-      field('name', choice($.identifier, $._reserved_identifier, $.underscore_pattern)),
+      // `when` is a keyword only in a guard (JLS 3.9); the for header shares its states with the guard.
+      field('name', choice($.identifier, $._reserved_identifier, $.underscore_pattern, alias('when', $.identifier))),
       field('dimensions', optional($.dimensions)),
     ),
 

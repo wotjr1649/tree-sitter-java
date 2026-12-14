@@ -1,0 +1,58 @@
+==================
+K32 for-each-variable-named-when
+==================
+
+class C { void f(java.util.List<String> xs) { for (String when : xs) { } } }
+
+---
+
+(program
+  (class_declaration
+    name: (identifier)
+    body: (class_body
+      (method_declaration
+        type: (void_type)
+        name: (identifier)
+        parameters: (formal_parameters
+          (formal_parameter
+            type: (generic_type
+              (scoped_type_identifier
+                (scoped_type_identifier
+                  (type_identifier)
+                  (type_identifier))
+                (type_identifier))
+              (type_arguments
+                (type_identifier)))
+            name: (identifier)))
+        body: (block
+          (enhanced_for_statement
+            type: (type_identifier)
+            name: (identifier)
+            value: (identifier)
+            body: (block)))))))
+
+==================
+K32 for-init-variable-named-when
+==================
+
+class C { void f() { for (String when = null;;) { } } }
+
+---
+
+(program
+  (class_declaration
+    name: (identifier)
+    body: (class_body
+      (method_declaration
+        type: (void_type)
+        name: (identifier)
+        parameters: (formal_parameters)
+        body: (block
+          (for_statement
+            init: (local_variable_declaration
+              type: (type_identifier)
+              declarator: (variable_declarator
+                name: (identifier)
+                value: (null_literal)))
+            body: (block)))))))
+
