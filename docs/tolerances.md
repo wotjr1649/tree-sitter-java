@@ -1,6 +1,6 @@
 # Java grammar tolerances and known limits
 
-This document describes the v3.0.3 grammar based on main commit `f8a6a9a`. The grammar is unchanged since v3.0.2.
+This document describes the v3.1.0 grammar. The only grammar change since v3.0.3 is `@ interface` with whitespace or comments between the two tokens (K35).
 The two pinned forms withdrawn in 3.0.1 were spot-checked with the v3.0.2 parser.
 Phase 5 and K30–K33 rows were spot-checked with the v3.0.0 parser. The Phase 3 rows were rechecked
 with the v2.4.0 parser.

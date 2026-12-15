@@ -1,13 +1,13 @@
 # Changelog
 
-## Unreleased
+## 3.1.0
 
 Tooling, test, CI and documentation changes, and one grammar fix. The public node schema and the parse trees of
 input that parsed without an error before are unchanged.
 
 - `@` and `interface` of an annotation type declaration may be separated by whitespace or comments (`@ interface A {}`);
   javac accepts it and it was a syntax error before. Unspaced `@interface` is unchanged. `src/parser.c` grows by 0.2%
-  (+5 states). Oracle set `k35`.
+  (+5 states). Oracle set `k35` (#75).
 
 - The oracle replay is a Rust integration test (`tests/oracle_replay.rs`) run by `cargo test`; the Node replay
   script is removed. `serde_json` and `sha2` are dev-dependencies.
