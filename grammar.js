@@ -1303,7 +1303,8 @@ module.exports = grammar({
 
     annotation_type_declaration: $ => seq(
       optional($.modifiers),
-      '@interface',
+      // JLS 3.11: `@` and `interface` are separate tokens, so whitespace may separate them (`@ interface Foo {}`).
+      choice('@interface', seq('@', 'interface')),
       field('name', $.identifier),
       field('body', $.annotation_type_body),
     ),
@@ -1379,6 +1380,7 @@ module.exports = grammar({
     ),
 
     _variable_declarator_id: $ => seq(
+      // `when` is a keyword only in a guard (JLS 3.9); the for header shares its states with the guard.
       field('name', choice($.identifier, $._reserved_identifier, $.underscore_pattern)),
       field('dimensions', optional($.dimensions)),
     ),
