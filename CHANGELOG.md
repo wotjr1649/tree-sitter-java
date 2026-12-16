@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+Tooling change only. The grammar, the public node schema and all parse trees are unchanged.
+
+- The pinned tree-sitter CLI (`devDependencies.tree-sitter-cli`) moves from 0.27.2 to 0.27.3 and `src/` is regenerated.
+  The only generated-code difference is the `src/tree_sitter/array.h` template (fixed-width integer types and an
+  overflow-safe `_compare_int`); `src/parser.c`, `src/grammar.json` and `src/node-types.json` are byte-identical. The full
+  CSTs of 2,662 inputs (corpus, highlight fixture, oracle cases) are identical. Patch class (CLI-pin move with identical
+  trees; no version changes) (#78).
+
 ## 3.1.0
 
 Tooling, test, CI and documentation changes, and one grammar fix. The public node schema and the parse trees of

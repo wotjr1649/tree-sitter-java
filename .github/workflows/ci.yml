@@ -93,7 +93,7 @@ jobs:
         run: |
           log="$RUNNER_TEMP/fuzz.log"
           timeout --kill-after=10s 120s tree-sitter fuzz --edits 3 --iterations 10 2>&1 | tee "$log"
-          # CLI 0.27.2 logs corpus failures without returning a nonzero status.
+          # CLI 0.27.3 logs corpus failures without returning a nonzero status.
           if grep -Eq '^[1-9][0-9]* java corpus tests failed fuzzing$' "$log"; then
             echo "::error::Corpus fuzzing failed (see case and seed above)"
             exit 1
